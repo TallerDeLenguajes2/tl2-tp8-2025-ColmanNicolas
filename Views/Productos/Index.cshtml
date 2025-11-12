@@ -1,0 +1,95 @@
+@model List<TP7.Models.Producto>
+@{
+    ViewData["Title"] = "Productos";
+}
+
+<h1>@ViewData["Title"]</h1>
+<p>pagina para ver productos</p>
+
+<hr />
+
+<h3>Acciones</h3>
+
+<div class="container-fluid ">
+    <a class="btn btn-primary" asp-area="" asp-controller="Productos" asp-action="Index">Listar productos</a>
+    <a class="btn btn-success" asp-area="" asp-controller="Productos" asp-action="Create">Dar alta a un producto</a>
+</div>
+
+
+<h3>Nuestro Catálogo</h3>
+
+@* PASO 2: Recorrer el modelo (la lista) y mostrar los datos.
+  'Model' (con M mayúscula) contiene la List<Producto> que enviaste.
+*@
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nombre del Producto</th>
+            <th>Precio</th>
+            <th class="text-center">Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var prod in Model)
+        {
+            <tr>
+                <td>@prod.descripcion</td>
+                <td>$@prod.precio</td>
+                <td class="d-flex justify-content-center">
+                    <a class="btn btn-info me-2" asp-area="" asp-controller="Productos" asp-action="Details"
+                        asp-route-id="@prod.idProducto">Ver
+                    </a>
+                    <a class="btn btn-warning me-2" asp-area="" asp-controller="Productos" asp-action="EditForm"
+                        asp-route-id="@prod.idProducto">Modificar
+                    </a>
+                    <button type="button" class="btn btn-danger btn-eliminar" data-bs-toggle="modal"
+                        data-bs-target="#modalConfirmarEliminar" data-id="@prod.idProducto" data-nombre="@prod.descripcion">
+                        Eliminar
+                    </button>
+                </td>
+                @* Muestra otras propiedades si las tienes.
+                   Ej: <td>@prod.Descripcion</td> 
+                *@
+            </tr>
+        }
+    </tbody>
+</table>
+<a href="/"><button class="btn btn-success">volver a home</button></a>
+
+<div class="modal fade" id="modalConfirmarEliminar" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro de que desea eliminar a <strong id="nombreProductoModal"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+
+                <form asp-controller="Productos" asp-action="Delete" method="post">
+                    <input type="hidden" id="idProductoModal" name="id" />
+                    <button type="submit" class="btn btn-danger">Confirmar Eliminación</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["MensajeExito"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>¡Éxito!</strong> @TempData["MensajeExito"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>¡Error!</strong> @TempData["MensajeError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}

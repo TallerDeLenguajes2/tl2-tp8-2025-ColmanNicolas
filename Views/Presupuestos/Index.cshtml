@@ -1,0 +1,80 @@
+@* PASO 1: Declarar el modelo. 
+  Recibimos una LISTA de presupuestos. 
+*@
+@model List<TP7.Models.Presupuesto>
+
+@{
+    ViewData["Title"] = "Listado de Presupuestos";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<a href="/"><button class="btn btn-success mb-3">Volver a Home</button></a>
+
+@* PASO 2: Bucle principal.
+  Recorremos cada Presupuesto en la lista Model.
+*@
+@foreach (var presupuesto in Model)
+{
+    @* Usamos una "card" de Bootstrap para separar visualmente cada presupuesto *@
+    <div class="card mb-3">
+        <div class="card-header">
+            <h4 class="mb-0">
+                Presupuesto #@presupuesto.idPresupuesto - @presupuesto.nombreDestinatario
+            </h4>
+            <small>Fecha: @presupuesto.FechaCreacion.ToString("dd/MM/yyyy")</small>
+        </div>
+        <div class="card-body">
+            <h5>Detalle de Productos</h5>
+
+            @* PASO 3: Bucle anidado.
+              Por CADA presupuesto, recorremos su lista interna de detalles.
+            *@
+            <table class="table table-sm table-striped">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var detalle in presupuesto.PresupuestosDetalle)
+                    {
+                        <tr>
+                            @* Asumo que tu 'producto' tiene 'Nombre' y 'Precio' *@
+                            <td>@detalle.producto.descripcion</td>
+                            <td>@detalle.cantidad</td>
+                            <td>@detalle.producto.precio.ToString("C")</td>
+                            <td>@((detalle.cantidad * detalle.producto.precio).ToString("C"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-right">
+            @* PASO 4: Cálculos.
+              Podemos hacer cálculos sobre la lista de detalles usando LINQ.
+            *@
+            @{
+                // Calculamos el subtotal sumando (cant * precio) de cada detalle
+                double subtotal = presupuesto.PresupuestosDetalle.Sum(d => d.cantidad * d.producto.precio);
+                double montoIva = subtotal * TP7.Models.Presupuesto.IVA;
+                double totalFinal = subtotal + montoIva;
+            }
+            
+            <strong>Subtotal:</strong> @subtotal.ToString("C")<br>
+            <strong>IVA (@(TP7.Models.Presupuesto.IVA * 100)%):</strong> @montoIva.ToString("C")<br>
+            <h5 class="mb-0">Total: @totalFinal.ToString("C")</h5>
+        </div>
+    </div>
+}
+
+@* Manejo de caso vacío: si no hay presupuestos *@
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No se encontraron presupuestos para mostrar.
+    </div>
+}
