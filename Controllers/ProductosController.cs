@@ -30,9 +30,9 @@ public class ProductosController : Controller
         return View();
     }
     [HttpPost]
-    public IActionResult Create( string descripcion,int precio)
+    public IActionResult Create(string descripcion, int precio)
     {
-        Producto nuevoProducto = new Producto(descripcion,precio);
+        Producto nuevoProducto = new Producto(descripcion, precio);
         productoRepository.InsertarProducto(nuevoProducto);
         return RedirectToAction(nameof(Index));
 
@@ -45,6 +45,24 @@ public class ProductosController : Controller
         Producto producto = productoRepository.BuscarProductoPorId(id);
         return View(producto);
     }
+    [HttpPost]
+    public IActionResult EditForm(int idProducto, string descripcion, int precio)
+    {
+        Producto producto = productoRepository.BuscarProductoPorId(idProducto);
+
+        if (producto == null)
+        {
+            return NotFound();
+        }
+        producto.descripcion = descripcion;
+        producto.precio = precio;
+
+        productoRepository.ActualizarProducto(idProducto, producto);
+
+        return RedirectToAction(nameof(Index));
+
+    }
+
     [HttpPost]
     public IActionResult Delete(int id)
     {
