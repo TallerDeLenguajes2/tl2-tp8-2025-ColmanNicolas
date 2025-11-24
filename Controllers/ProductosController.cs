@@ -18,6 +18,7 @@ public class ProductosController : Controller
         List<Producto> productos = productoRepository.ListarProductos();
         return View(productos);
     }
+    
     [HttpGet]
     public IActionResult Details(int id)
     {

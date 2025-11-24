@@ -1,0 +1,58 @@
+
+@model TP7.Models.Presupuesto
+
+@{
+    ViewData["Title"] = "Actualizar presupuesto";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<h3>Acciones</h3>
+
+<div class="container-fluid ">
+    <a class="btn btn-primary" asp-area="" asp-controller="Presupuestos" asp-action="Index" >Listar presupuestos</a>
+    <a class="btn btn-success" asp-area="" asp-controller="Presupuestos" asp-action="Create">Dar alta a un Presupuesto</a>
+</div>
+
+<a href="/"><button class="btn btn-success mb-3">Volver a Home</button></a>
+
+
+<h1>ACTUALIZAR UN PRESUPUESTO</h1>
+
+<div class="row">
+    <div class="col-md-6">
+
+        <form asp-action="Edit" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="idPresupuesto" />
+
+            <div class="mb-3">
+                <label asp-for="nombreDestinatario" class="form-label">nombreDestinatario</label>
+                <textarea asp-for="nombreDestinatario" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="nombreDestinatario" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FechaCreacion" class="form-label"></label>
+                <input asp-for="FechaCreacion" type="text" class="form-control" />
+                <span asp-validation-for="FechaCreacion" class="text-danger"></span>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Guardar Modificacion</button>
+                <a asp-action="Index" class="btn btn-secondary ms-2">Cancelar</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        // Esto habilita la validación del lado del cliente (en el navegador)
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+<a href="/"><button class="btn btn-success">volver a home</button></a>

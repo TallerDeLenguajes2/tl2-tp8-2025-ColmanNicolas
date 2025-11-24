@@ -11,9 +11,12 @@ namespace TP7.Models
 
       public Presupuesto()
       {
+      }
+      public Presupuesto(string nombre, DateOnly fecha)
+      {
          this.idPresupuesto = 0;
-         this.nombreDestinatario = "Presupuesto vacio";
-         this.FechaCreacion = new DateOnly(1900, 1, 1);
+         this.nombreDestinatario = nombre;
+         this.FechaCreacion = fecha;
          this.PresupuestosDetalle = [];
       }
       public Presupuesto(string nombre, DateOnly fecha, List<PresupuestoDetalle> presupuestoDetalles)

@@ -9,20 +9,43 @@
 
 <h1>@ViewData["Title"]</h1>
 
-<a href="/"><button class="btn btn-success mb-3">Volver a Home</button></a>
+<h3>Acciones</h3>
+
+<div class="container-fluid ">
+    <a class="btn btn-primary" asp-area="" asp-controller="Presupuestos" asp-action="Index">Listar presupuestos</a>
+    <a class="btn btn-success" asp-area="" asp-controller="Presupuestos" asp-action="Create">Dar alta a un
+        Presupuesto</a>
+</div>
+
 
 @* PASO 2: Bucle principal.
   Recorremos cada Presupuesto en la lista Model.
 *@
-@foreach (var presupuesto in Model)
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>¡Error!</strong> @TempData["MensajeError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@foreach (TP7.Models.Presupuesto presupuesto in Model)
 {
     @* Usamos una "card" de Bootstrap para separar visualmente cada presupuesto *@
     <div class="card mb-3">
-        <div class="card-header">
-            <h4 class="mb-0">
-                Presupuesto #@presupuesto.idPresupuesto - @presupuesto.nombreDestinatario
-            </h4>
-            <small>Fecha: @presupuesto.FechaCreacion.ToString("dd/MM/yyyy")</small>
+        <div class="card-header d-flex  justify-content-between">
+            <article>
+                <h4 class="mb-0">
+                    Presupuesto #@presupuesto.idPresupuesto - @presupuesto.nombreDestinatario
+                </h4>
+                <small>Fecha: @presupuesto.FechaCreacion.ToString("dd/MM/yyyy")</small>
+            </article>
+            <article class=" d-flex justify-content-center align-items-center">
+                <a class="btn btn-warning  " asp-area="" asp-controller="Presupuestos" asp-action="Edit" asp-route-id=@presupuesto.idPresupuesto><strong>Editar</strong> 
+                    </a>
+                <a class="btn btn-danger " asp-area="" asp-controller="Presupuestos" asp-action="Delete" asp-route-id=@presupuesto.idPresupuesto><strong>Eliminar</strong> 
+                    </a>
+            </article>
         </div>
         <div class="card-body">
             <h5>Detalle de Productos</h5>
@@ -63,7 +86,7 @@
                 double montoIva = subtotal * TP7.Models.Presupuesto.IVA;
                 double totalFinal = subtotal + montoIva;
             }
-            
+
             <strong>Subtotal:</strong> @subtotal.ToString("C")<br>
             <strong>IVA (@(TP7.Models.Presupuesto.IVA * 100)%):</strong> @montoIva.ToString("C")<br>
             <h5 class="mb-0">Total: @totalFinal.ToString("C")</h5>
@@ -78,3 +101,6 @@
         No se encontraron presupuestos para mostrar.
     </div>
 }
+
+
+<a href="/"><button class="btn btn-success mb-3">Volver a Home</button></a>

@@ -16,33 +16,63 @@ namespace TP7.Repositorios
             using var transaccion = conexion.BeginTransaction();
 
 
-            string sqlCabecera = "INSERT INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES (@nombreD, @fechaC)";
+            string sqlCabecera = "INSERT INTO Presupuestos (NombreDestinatario, FechaCreacion) VALUES (@nombreD, @fechaC); " +
+                               "SELECT last_insert_rowid();";
+
+            using var cmdCabecera = new SqliteCommand(sqlCabecera, conexion, transaccion);
+
+            cmdCabecera.Parameters.Add(new SqliteParameter("@nombreD", presupuesto.nombreDestinatario));
+
+            cmdCabecera.Parameters.Add(new SqliteParameter("@fechaC", SqliteType.Text)
+            {
+                Value = presupuesto.FechaCreacion.ToString("yyyy-MM-dd")
+            });
+
+            long nuevoId = (long)cmdCabecera.ExecuteScalar();
+
+            presupuesto.idPresupuesto = (int)nuevoId;
+            if (presupuesto.PresupuestosDetalle != null) // <-- ¡Verificación clave!
+            {
+
+                foreach (var item in presupuesto.PresupuestosDetalle)
+                {
+
+                    string sqlDetalle = "INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto,Cantidad) VALUES (@idPres, @idProd,@cantidad)";
+                    using var cmdDetalle = new SqliteCommand(sqlDetalle, conexion, transaccion);
+
+                    cmdDetalle.Parameters.Add(new SqliteParameter("@idPres", nuevoId));
+                    cmdDetalle.Parameters.Add(new SqliteParameter("@idProd", item.producto.idProducto));
+                    cmdDetalle.Parameters.Add(new SqliteParameter("@cantidad", item.cantidad));
+
+                    cmdDetalle.ExecuteNonQuery();
+
+                }
+            }
+            transaccion.Commit();
+
+        }
+        public void EditarPresupuesto(Presupuesto presupuesto)
+        {
+            using var conexion = new SqliteConnection(_cadenaConexion);
+            conexion.Open();
+            using var transaccion = conexion.BeginTransaction();
+
+
+            string sqlCabecera = "UPDATE Presupuestos SET NombreDestinatario=@nombreD,FechaCreacion=@fechaC WHERE  idPresupuesto = @idPres";
 
             using var cmdCabecera = new SqliteCommand(sqlCabecera, conexion, transaccion);
 
             cmdCabecera.Parameters.Add(new SqliteParameter("@nombreD", presupuesto.nombreDestinatario));
             cmdCabecera.Parameters.Add(new SqliteParameter("@fechaC", presupuesto.FechaCreacion));
+            cmdCabecera.Parameters.Add(new SqliteParameter("@idPres", presupuesto.idPresupuesto));
 
-            long nuevoId = (long)cmdCabecera.ExecuteScalar();
+            cmdCabecera.ExecuteNonQuery();
 
-            presupuesto.idPresupuesto = (int)nuevoId;
-
-            foreach (var item in presupuesto.PresupuestosDetalle)
-            {
-
-                string sqlDetalle = "INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto,Cantidad) VALUES (@idPres, @idProd,@cantidad)";
-                using var cmdDetalle = new SqliteCommand(sqlDetalle, conexion, transaccion);
-
-                cmdDetalle.Parameters.Add(new SqliteParameter("@idPres", nuevoId));
-                cmdDetalle.Parameters.Add(new SqliteParameter("@idProd", item.producto.idProducto));
-                cmdDetalle.Parameters.Add(new SqliteParameter("@cantidad", item.cantidad));
-
-                cmdDetalle.ExecuteNonQuery();
-
-            }
             transaccion.Commit();
 
         }
+
+
 
         // Listar todos los Presupuestos registrados. (devuelve un List de Presupuestos)
         public List<Presupuesto> ListarPresupuestos()
