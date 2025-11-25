@@ -1,14 +1,17 @@
+using System.ComponentModel.DataAnnotations;
 namespace tl2_tp8_2025_ColmanNicolas.ViewModels;
 
 public class ProductoViewModel
 {
-    string Descripcion { get; set; }
-    double Precio { get; set; }
+    public int IdProducto { get; set; }
 
-    public ProductoViewModel(string desc_,double prec_)
-    {
-        this.Descripcion = desc_;
-        this.Precio = prec_;
-    }
+    [Display(Name = "Descripción del Producto")]
+    [StringLength(250, ErrorMessage = "La descripción no puede superar los 250 caracteres.")]
+    public string descripcion { get; set; }
+
+    [Display(Name = "Precio Unitario")]
+    [Required(ErrorMessage = "El precio es obligatorio.")]
+    [Range(0.01, double.MaxValue, ErrorMessage = "El precio debe ser un valor positivo.")]
+    public double Precio { get; set; }
 
 }
