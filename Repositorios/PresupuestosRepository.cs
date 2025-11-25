@@ -1,10 +1,11 @@
 using Microsoft.Data.Sqlite;
 using SQLitePCL;
+using tl2_tp8_2025_ColmanNicolas.Interfaces;
 using TP7.Models;
 
 namespace TP7.Repositorios
 {
-    public class PresupuestosRepository
+    public class PresupuestosRepository : IPresupuestoRepository
     {
         private readonly string _cadenaConexion = "Data Source=Tienda_final.db";
 
@@ -71,8 +72,6 @@ namespace TP7.Repositorios
             transaccion.Commit();
 
         }
-
-
 
         // Listar todos los Presupuestos registrados. (devuelve un List de Presupuestos)
         public List<Presupuesto> ListarPresupuestos()

@@ -1,10 +1,11 @@
 using Microsoft.Data.Sqlite;
+using tl2_tp8_2025_ColmanNicolas.Interfaces;
 using TP7.Models;
 
 namespace TP7.Repositorios
 {
 
-    public class ProductoRepository
+    public class ProductoRepository : IProductoRepository
     {
         private readonly string _cadenaConexion = "Data Source=Tienda_final.db";
 
