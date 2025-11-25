@@ -15,6 +15,7 @@ namespace tl2_tp8_2025_ColmanNicolas.Services
             _userRepository = userRepository;
             _httpContextAccessor = httpContextAccessor;
         }
+        
         public bool Login(string username, string password)
         {
             var context = _httpContextAccessor.HttpContext;
@@ -67,8 +68,7 @@ namespace tl2_tp8_2025_ColmanNicolas.Services
             {
                 throw new InvalidOperationException("HttpContext no está disponible.");
             }
-            return context.Session.GetString("Rol") ==
-           requiredAccessLevel;
+            return context.Session.GetString("Rol") == requiredAccessLevel;
 
         }
     }
