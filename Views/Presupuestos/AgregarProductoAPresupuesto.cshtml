@@ -1,0 +1,29 @@
+@model tl2_tp8_2025_ColmanNicolas.ViewModels.AgregarProductosViewModel
+
+<h1>Agregar Producto al Presupuesto @Model.IdPresupuesto</h1>
+<div class="container-fluid ">
+    <a class="btn btn-primary" asp-area="" asp-controller="Presupuestos" asp-action="Index">Listar presupuestos</a>
+    <a class="btn btn-success" asp-area="" asp-controller="Presupuestos" asp-action="Create">Dar alta a un
+        Presupuesto</a>
+</div>
+<form asp-action="GuardarProducto" method="post">
+    <input type="hidden" asp-for="IdPresupuesto" />
+
+    <div class="mb-3">
+        <label asp-for="IdProductoSeleccionado" class="form-label"></label>
+
+        <select asp-for="IdProductoSeleccionado" asp-items="Model.ListaProductos" class="form-control">
+            <option value="">-- Seleccione un producto --</option>
+        </select>
+
+        <span asp-validation-for="IdProductoSeleccionado" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Cantidad" class="form-label"></label>
+        <input asp-for="Cantidad" type="number" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Agregar</button>
+</form>

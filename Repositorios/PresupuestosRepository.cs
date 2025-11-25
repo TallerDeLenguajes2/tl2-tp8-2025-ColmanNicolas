@@ -187,38 +187,46 @@ namespace TP7.Repositorios
             conexion.Open();
             using var transaccion = conexion.BeginTransaction();
 
-
-            string sqlUpdate = @"
+            try
+            {
+                string sqlUpdate = @"
             UPDATE PresupuestosDetalle 
-            SET Cantidad = @Canti  
+            SET Cantidad = @Canti 
             WHERE idPresupuesto = @idPres AND idProducto = @idProd";
 
-            using var cmdUpdate = new SqliteCommand(sqlUpdate, conexion, transaccion);
+                using var cmdUpdate = new SqliteCommand(sqlUpdate, conexion, transaccion);
 
-            cmdUpdate.Parameters.Add(new SqliteParameter("@idPres", idPresupuesto));
-            cmdUpdate.Parameters.Add(new SqliteParameter("@idProd", presupuestoDetalle.producto.idProducto));
-            cmdUpdate.Parameters.Add(new SqliteParameter("@Canti", presupuestoDetalle.cantidad));
+                cmdUpdate.Parameters.Add(new SqliteParameter("@idPres", idPresupuesto));
+                cmdUpdate.Parameters.Add(new SqliteParameter("@idProd", presupuestoDetalle.producto.idProducto));
+                cmdUpdate.Parameters.Add(new SqliteParameter("@Canti", presupuestoDetalle.cantidad));
 
-            int filasAfectadas = cmdUpdate.ExecuteNonQuery();
+                int filasAfectadas = cmdUpdate.ExecuteNonQuery();
 
-            if (filasAfectadas == 0)
-            {
-                string sqlInsert = @"
+                if (filasAfectadas == 0)
+                {
+                    string sqlInsert = @"
                 INSERT INTO PresupuestosDetalle (idPresupuesto, idProducto, Cantidad) 
                 VALUES (@idPres, @idProd, @Canti)";
 
-                using var cmdInsert = new SqliteCommand(sqlInsert, conexion, transaccion);
-                cmdInsert.Parameters.Add(new SqliteParameter("@idPres", idPresupuesto));
-                cmdInsert.Parameters.Add(new SqliteParameter("@idProd", presupuestoDetalle.producto.idProducto));
-                cmdUpdate.Parameters.Add(new SqliteParameter("@Canti", presupuestoDetalle.cantidad));
+                    using var cmdInsert = new SqliteCommand(sqlInsert, conexion, transaccion);
 
-                cmdInsert.ExecuteNonQuery();
+
+                    cmdInsert.Parameters.Add(new SqliteParameter("@idPres", idPresupuesto));
+                    cmdInsert.Parameters.Add(new SqliteParameter("@idProd", presupuestoDetalle.producto.idProducto));
+
+                    cmdInsert.Parameters.Add(new SqliteParameter("@Canti", presupuestoDetalle.cantidad));
+
+                    cmdInsert.ExecuteNonQuery();
+                }
 
                 transaccion.Commit();
             }
-
+            catch (Exception ex)
+            {
+                transaccion.Rollback();
+                throw;
+            }
         }
-
         public void EliminarPresupuesto(int id)
         {
             using var conexion = new SqliteConnection(_cadenaConexion);

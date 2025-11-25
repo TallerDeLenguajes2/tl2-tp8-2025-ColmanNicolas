@@ -41,9 +41,7 @@
                 <small>Fecha: @presupuesto.FechaCreacion.ToString("dd/MM/yyyy")</small>
             </article>
             <article class=" d-flex justify-content-center align-items-center">
-                <a class="btn btn-warning  " asp-area="" asp-controller="Presupuestos" asp-action="Edit" asp-route-id=@presupuesto.idPresupuesto><strong>Editar</strong> 
-                    </a>
-                <a class="btn btn-danger " asp-area="" asp-controller="Presupuestos" asp-action="Delete" asp-route-id=@presupuesto.idPresupuesto><strong>Eliminar</strong> 
+                <a class="btn btn-warning  " asp-area="" asp-controller="Presupuestos" asp-action="Detalles" asp-route-id="@presupuesto.idPresupuesto"><strong>Detalle</strong> 
                     </a>
             </article>
         </div>
