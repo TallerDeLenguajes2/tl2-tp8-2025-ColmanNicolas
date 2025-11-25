@@ -33,18 +33,18 @@ namespace TP7.Models
          this.FechaCreacion = fecha;
          this.PresupuestosDetalle = presupuestoDetalles;
       }
-      public int MontoPresupuesto()
+      public double MontoPresupuesto()
       {
-         int presupuesto = 0;
+         double presupuesto = 0;
          foreach (var itemDetalle in PresupuestosDetalle)
          {
             presupuesto += itemDetalle.producto.ObtenerPrecio();
          }
          return presupuesto;
       }
-      public int MontoPresupuestoConIVA()
+      public double MontoPresupuestoConIVA()
       {
-         return (int)(this.MontoPresupuesto() * (1 + IVA));
+         return (double)(this.MontoPresupuesto() * (1 + IVA));
       }
       public int CantidaDeProductos()
       {

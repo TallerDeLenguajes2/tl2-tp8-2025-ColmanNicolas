@@ -1,6 +1,7 @@
 
 
 using Microsoft.AspNetCore.Mvc;
+using tl2_tp8_2025_ColmanNicolas.ViewModels;
 using TP7.Models;
 using TP7.Repositorios;
 
@@ -18,23 +19,31 @@ public class ProductosController : Controller
         List<Producto> productos = productoRepository.ListarProductos();
         return View(productos);
     }
-    
+
     [HttpGet]
     public IActionResult Details(int id)
     {
         Producto producto = productoRepository.BuscarProductoPorId(id);
         return View(producto);
     }
+
     [HttpGet]
     public IActionResult Create()
     {
-        return View();
+        return View(new ProductoViewModel());
     }
     [HttpPost]
-    public IActionResult Create(string descripcion, int precio)
+    public IActionResult Create(ProductoViewModel productoVM)
     {
-        Producto nuevoProducto = new Producto(descripcion, precio);
+        if (!ModelState.IsValid)
+        {
+            return View(productoVM);
+        }
+
+        Producto nuevoProducto = new Producto(productoVM.Descripcion, productoVM.Precio);
+
         productoRepository.InsertarProducto(nuevoProducto);
+
         return RedirectToAction(nameof(Index));
 
     }
@@ -44,10 +53,16 @@ public class ProductosController : Controller
     public IActionResult EditForm(int id)
     {
         Producto producto = productoRepository.BuscarProductoPorId(id);
-        return View(producto);
+        if (producto == null)
+        {
+            TempData["MensajeError"] = $"Producto de ID '{id}' no pudo ser encontrado para actualizarse!";
+            return RedirectToAction(nameof(Index));
+        }
+        ProductoViewModel productoVM = new ProductoViewModel(producto);
+        return View(productoVM);
     }
     [HttpPost]
-    public IActionResult EditForm(int idProducto, string descripcion, int precio)
+    public IActionResult EditForm(int idProducto, string descripcion, double precio)
     {
         Producto producto = productoRepository.BuscarProductoPorId(idProducto);
 

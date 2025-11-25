@@ -59,7 +59,7 @@ namespace TP7.Repositorios
             {
                 var p = new Producto(Convert.ToInt32(lector["idProducto"])
                 , lector["Descripcion"].ToString()
-                , Convert.ToInt32(lector["Precio"]));
+                , Convert.ToDouble(lector["Precio"]));
 
                 productos.Add(p);
             }
@@ -84,7 +84,7 @@ namespace TP7.Repositorios
             {
                 Producto producto = new Producto(id,
                 lector["Descripcion"].ToString(),
-                Convert.ToInt32(lector["Precio"]));
+                Convert.ToDouble(lector["Precio"]));
 
                 return producto;
             }
