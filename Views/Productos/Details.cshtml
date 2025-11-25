@@ -1,4 +1,4 @@
-@model TP7.Models.Producto
+@model tl2_tp8_2025_ColmanNicolas.ViewModels.ProductoViewModel;
 @{
     ViewData["Title"] = "Productos";
 }
@@ -18,11 +18,11 @@
 
     <div class="card-body">
 
-        <h5 class="card-title">ID: @Model.idProducto</h5>
+        <h5 class="card-title">ID: @Model.IdProducto</h5>
 
-        <p class="card-text">@Model.descripcion</p>
+        <p class="card-text">@Model.Descripcion</p>
 
-        <h6 class="card-subtitle mb-2 fw-bold">$@Model.precio</h6>
+        <h6 class="card-subtitle mb-2 fw-bold">$@Model.Precio</h6>
 
     </div>
 </article>

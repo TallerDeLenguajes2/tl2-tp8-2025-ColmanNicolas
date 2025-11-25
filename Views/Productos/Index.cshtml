@@ -1,4 +1,4 @@
-@model List<TP7.Models.Producto>
+@model List<tl2_tp8_2025_ColmanNicolas.ViewModels.ProductoViewModel>
 @{
     ViewData["Title"] = "Productos";
 }
@@ -15,12 +15,29 @@
     <a class="btn btn-success" asp-area="" asp-controller="Productos" asp-action="Create">Dar alta a un producto</a>
 </div>
 
-
 <h3>Nuestro Catálogo</h3>
+
 
 @* PASO 2: Recorrer el modelo (la lista) y mostrar los datos.
   'Model' (con M mayúscula) contiene la List<Producto> que enviaste.
 *@
+
+@if (TempData["MensajeExito"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <strong>¡Éxito!</strong> @TempData["MensajeExito"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["MensajeError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <strong>¡Error!</strong> @TempData["MensajeError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
 <table class="table table-striped">
     <thead>
         <tr>
@@ -33,17 +50,17 @@
         @foreach (var prod in Model)
         {
             <tr>
-                <td>@prod.descripcion</td>
-                <td>$@prod.precio</td>
+                <td>@prod.Descripcion</td>
+                <td>$@prod.Precio</td>
                 <td class="d-flex justify-content-center">
                     <a class="btn btn-info me-2" asp-area="" asp-controller="Productos" asp-action="Details"
-                        asp-route-id="@prod.idProducto">Ver
+                        asp-route-id="@prod.IdProducto">Ver
                     </a>
                     <a class="btn btn-warning me-2" asp-area="" asp-controller="Productos" asp-action="EditForm"
-                        asp-route-id="@prod.idProducto">Modificar
+                        asp-route-id="@prod.IdProducto">Modificar
                     </a>
                     <button type="button" class="btn btn-danger btn-eliminar" data-bs-toggle="modal"
-                        data-bs-target="#modalConfirmarEliminar" data-id="@prod.idProducto" data-nombre="@prod.descripcion">
+                        data-bs-target="#modalConfirmarEliminar" data-id="@prod.IdProducto" data-nombre="@prod.Descripcion">
                         Eliminar
                     </button>
                 </td>
@@ -77,19 +94,3 @@
         </div>
     </div>
 </div>
-
-@if (TempData["MensajeExito"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <strong>¡Éxito!</strong> @TempData["MensajeExito"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-
-@if (TempData["MensajeError"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <strong>¡Error!</strong> @TempData["MensajeError"]
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}

@@ -1,5 +1,7 @@
 
 
+using System.Collections.Generic; // Asegúrate de tener este using
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using tl2_tp8_2025_ColmanNicolas.ViewModels;
 using TP7.Models;
@@ -16,15 +18,28 @@ public class ProductosController : Controller
     [HttpGet]
     public IActionResult Index()
     {
-        List<Producto> productos = productoRepository.ListarProductos();
-        return View(productos);
+        List<Producto> productosBD = productoRepository.ListarProductos();
+
+        List<ProductoViewModel> productosVM = productosBD
+        .Select(p => new ProductoViewModel(p)) 
+        .ToList();
+
+        return View(productosVM);
     }
 
     [HttpGet]
     public IActionResult Details(int id)
     {
-        Producto producto = productoRepository.BuscarProductoPorId(id);
-        return View(producto);
+        Producto productoBD = productoRepository.BuscarProductoPorId(id);
+
+        if (productoBD == null)
+        {
+            TempData["MensajeError"] = $"El producto no se encuentra registrado en la base de datos";
+            return RedirectToAction(nameof(Index));
+        }
+
+        ProductoViewModel productoVM = new ProductoViewModel(productoBD);
+        return View(productoVM);
     }
 
     [HttpGet]
