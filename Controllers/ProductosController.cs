@@ -155,7 +155,7 @@ IAuthenticationService authService)
         }
 
         // 2. No es Administrador? -> Da Error
-        if (!_authService.HasAccessLevel("Administrador"))
+        if (!_authService.HasAccessLevel("admin"))
         {
             // Llamamos a AccesoDenegado (llama a la vista correspondiente de Productos)
             return RedirectToAction(nameof(AccesoDenegado));

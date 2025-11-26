@@ -1,18 +1,21 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using tl2_tp8_2025_ColmanNicolas.Interfaces;
 using tl2_tp8_2025_ColmanNicolas.ViewModels;
 using TP7.Models;
 using TP7.Repositorios;
 
 public class PresupuestosController : Controller
 {
-    private readonly PresupuestosRepository presupuestosRepository;
-    private readonly ProductoRepository productoRepository;
-    public PresupuestosController()
+    private readonly IPresupuestoRepository _presupuestosRepository;
+    private readonly IProductoRepository _productoRepository;
+    private IAuthenticationService _authService;
+    public PresupuestosController(IPresupuestoRepository presRepo, IProductoRepository prodRepo, IAuthenticationService authService)
     {
-        presupuestosRepository = new PresupuestosRepository();
-        productoRepository = new ProductoRepository();
+        _presupuestosRepository = presRepo;
+        _productoRepository = prodRepo;
+        _authService = authService;
     }
 
     [HttpGet]
@@ -20,20 +23,39 @@ public class PresupuestosController : Controller
     {
         return View();
     }
-    
+
     [HttpGet]
     public IActionResult Index()
     {
-        List<Presupuesto> presupuestos = presupuestosRepository.ListarPresupuestos();
 
-        return View(presupuestos);
+        if (!_authService.IsAuthenticated())
+        {
+            return RedirectToAction("Index", "Login");
+        }
+
+        if (_authService.HasAccessLevel("admin") ||
+        _authService.HasAccessLevel("usuario"))
+        {
+            List<Presupuesto> presupuestos = _presupuestosRepository.ListarPresupuestos();
+            return View(presupuestos);
+        }
+        else
+        {
+            return RedirectToAction("Index", "Login");
+        }
+
+
     }
 
     [HttpGet]
     public IActionResult CargarProductos(int id)
     {
+
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
+
         // Obtener la lista de productos
-        var todosLosProductos = productoRepository.ListarProductos();
+        var todosLosProductos = _productoRepository.ListarProductos();
 
         var viewModel = new AgregarProductosViewModel
         {
@@ -52,10 +74,13 @@ public class PresupuestosController : Controller
     [HttpPost]
     public IActionResult GuardarProducto(AgregarProductosViewModel viewModel)
     {
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
+
         ModelState.Remove("ListaProductos");
         if (!ModelState.IsValid)
         {
-            var todosLosProductos = productoRepository.ListarProductos();
+            var todosLosProductos = _productoRepository.ListarProductos();
 
             // 1.a. Protección de nulidad: Garantizar que haya una lista vacía si la DB no devuelve nada.
             var productosParaLista = (IEnumerable<object>)todosLosProductos ?? new List<object>();
@@ -67,7 +92,6 @@ public class PresupuestosController : Controller
                 "idProducto",
                 "descripcion"); // <-- Asegúrate de que esta coincidencia es 100% correcta
 
-            // 1.c. Retornar la vista
             return View("AgregarProductoAPresupuesto", viewModel);
         }
 
@@ -77,13 +101,13 @@ public class PresupuestosController : Controller
         int cantidad = viewModel.Cantidad;
 
         // Obtener el producto completo para crear el detalle
-        Producto prod = productoRepository.BuscarProductoPorId(idProducto);
+        Producto prod = _productoRepository.BuscarProductoPorId(idProducto);
 
         // El objeto 'prod' NO debe ser null aquí. Si lo es,
         // la línea de abajo fallará con NullReferenceException.
         PresupuestoDetalle presupuestoDetalle = new PresupuestoDetalle(prod, cantidad);
 
-        presupuestosRepository.AgregarProductoAlPresupuesto(idPresupuesto, presupuestoDetalle);
+        _presupuestosRepository.AgregarProductoAlPresupuesto(idPresupuesto, presupuestoDetalle);
 
         return RedirectToAction("Detalles", new { id = idPresupuesto });
     }
@@ -92,8 +116,10 @@ public class PresupuestosController : Controller
     [HttpGet]
     public IActionResult Detalles(int id)
     {
+        var securityCheck = CheckUserOrAdminPermissions();
+        if (securityCheck != null) return securityCheck;
 
-        Presupuesto presupuesto = presupuestosRepository.BuscarPresupuestoPorId(id);
+        Presupuesto presupuesto = _presupuestosRepository.BuscarPresupuestoPorId(id);
 
         return View(presupuesto);
     }
@@ -101,14 +127,19 @@ public class PresupuestosController : Controller
     [HttpGet]
     public IActionResult Create()
     {
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
+
         return View();
     }
 
     [HttpPost]
     public IActionResult Create(Presupuesto nuevoPresupuesto)
     {
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
 
-        this.presupuestosRepository.InsertarPresupuesto(nuevoPresupuesto);
+        this._presupuestosRepository.InsertarPresupuesto(nuevoPresupuesto);
 
         return RedirectToAction(nameof(Index));
     }
@@ -116,7 +147,10 @@ public class PresupuestosController : Controller
     [HttpGet]
     public IActionResult Edit(int id)
     {
-        Presupuesto presupuesto = presupuestosRepository.BuscarPresupuestoPorId(id);
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
+
+        Presupuesto presupuesto = _presupuestosRepository.BuscarPresupuestoPorId(id);
 
         if (presupuesto != null)
         {
@@ -133,7 +167,10 @@ public class PresupuestosController : Controller
     [HttpPost]
     public IActionResult Edit(Presupuesto presupuesto)
     {
-        Presupuesto presupuestoEditable = presupuestosRepository.BuscarPresupuestoPorId(presupuesto.idPresupuesto);
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
+
+        Presupuesto presupuestoEditable = _presupuestosRepository.BuscarPresupuestoPorId(presupuesto.idPresupuesto);
         if (presupuestoEditable == null)
         {
             return NotFound();
@@ -142,7 +179,7 @@ public class PresupuestosController : Controller
         {
             presupuestoEditable.nombreDestinatario = presupuesto.nombreDestinatario;
             presupuestoEditable.FechaCreacion = presupuesto.FechaCreacion;
-            this.presupuestosRepository.EditarPresupuesto(presupuestoEditable);
+            this._presupuestosRepository.EditarPresupuesto(presupuestoEditable);
         }
 
         return RedirectToAction(nameof(Index));
@@ -151,12 +188,18 @@ public class PresupuestosController : Controller
     [HttpGet]
     public IActionResult Delete()
     {
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
+
         return View();
     }
     [HttpPost]
     public IActionResult Delete(int id)
     {
-        Presupuesto presupuesto = presupuestosRepository.BuscarPresupuestoPorId(id);
+        var securityCheck = CheckAdminPermissions();
+        if (securityCheck != null) return securityCheck;
+
+        Presupuesto presupuesto = _presupuestosRepository.BuscarPresupuestoPorId(id);
 
         if (presupuesto == null)
         {
@@ -164,9 +207,43 @@ public class PresupuestosController : Controller
         }
         else
         {
-            presupuestosRepository.EliminarPresupuesto(id);
+            _presupuestosRepository.EliminarPresupuesto(id);
         }
         return RedirectToAction(nameof(Index));
     }
+
+    private IActionResult CheckAdminPermissions()
+    {
+        // 1. No logueado? -> vuelve al login
+        if (!_authService.IsAuthenticated())
+        {
+            return RedirectToAction("Index", "Login");
+        }
+
+        // 2. No es Administrador? -> Da Error
+        if (!_authService.HasAccessLevel("admin"))
+        {
+            // Llamamos a AccesoDenegado (llama a la vista correspondiente de Productos)
+            return RedirectToAction(nameof(AccesoDenegado));
+        }
+        return null; // Permiso concedido
+    }
+    private IActionResult CheckUserOrAdminPermissions()
+    {
+        // 1. No logueado? -> vuelve al login
+        if (!_authService.IsAuthenticated())
+        {
+            return RedirectToAction("Index", "Login");
+        }
+
+        // 2. No es admin ni usuario? -> va a acceso denegado
+        if (!_authService.HasAccessLevel("usuario") && !_authService.HasAccessLevel("admin"))
+        {
+            // Llamamos a AccesoDenegado (llama a la vista correspondiente de Productos)
+            return RedirectToAction(nameof(AccesoDenegado));
+        }
+        return null; // Permiso concedido
+    }
+
 }
 

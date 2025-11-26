@@ -1,4 +1,13 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Http
+
+@{
+    var isAuthenticatedString = Context.Session.GetString("IsAuthenticated");
+    string nombreUsuario = Context.Session.GetString("UserNombre");
+
+    var isAuthenticated = isAuthenticatedString == "true";
+}
+
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -40,9 +49,22 @@
                         </li>
                     </ul>
                 </div>
-                <article>
-                    <a class="btn btn-white border border-dark " asp-area="" asp-controller="Login" asp-action="Index"> Login</a>
-                    <a class="btn btn-dark border border-white " > Register</a>
+                <article class="d-flex gap-2">
+                    @if (isAuthenticated)
+                    {
+                        <span class="m-1">Bienvenido @nombreUsuario</span>
+                        <a class="btn btn-white border border-dark " asp-area="" asp-controller="Login" asp-action="Logout">
+                            Cerrar Sesión</a>
+                    }
+                    else
+                    {
+                        // --- OPCIÓN 2: USUARIO NO LOGUEADO (Anónimo) ---
+                        // Muestra los botones Login y Register
+                        <a class="btn btn-white border border-dark " asp-area="" asp-controller="Login" asp-action="Index">
+                            Login</a>
+
+                        <a class="btn btn-dark border border-white "> Register</a>
+                    }
                 </article>
             </div>
         </nav>
