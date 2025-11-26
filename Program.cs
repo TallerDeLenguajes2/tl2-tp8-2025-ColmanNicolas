@@ -1,6 +1,7 @@
-using Microsoft.AspNetCore.Authentication;
+
 using tl2_tp8_2025_ColmanNicolas.Interfaces;
 using tl2_tp8_2025_ColmanNicolas.Repositorios;
+using tl2_tp8_2025_ColmanNicolas.Services;
 using TP7.Repositorios;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -11,16 +11,16 @@ namespace tl2_tp8_2025_ColmanNicolas.Repositorios
 
         private readonly string _cadenaConexion = "Data Source=Tienda_final.db";
 
-        Usuario IUserRepository.GetUser(string usuario, string contrasena)
+        Usuario IUserRepository.GetUser(string usuario, string contrasenia)
         {
             Usuario user = null;
-            string sql = "Select IdUser, Nombre,User,Pass,Rol from Usuarios where User = @usuario AND Pass = @contraseña";
+            string sql = "Select IdUser, Nombre,User,Pass,Rol from Usuarios where User = @usuario AND Pass = @contrasenia";
 
             using var conexion = new SqliteConnection(_cadenaConexion);
             conexion.Open();
             using var cmd = new SqliteCommand(sql, conexion);
-            cmd.Parameters.AddWithValue("@Usuario", usuario);
-            cmd.Parameters.AddWithValue("@Contrasena", contrasena);
+            cmd.Parameters.AddWithValue("@usuario", usuario);
+            cmd.Parameters.AddWithValue("@contrasenia", contrasenia);
 
             using var reader = cmd.ExecuteReader();
             if (reader.Read())

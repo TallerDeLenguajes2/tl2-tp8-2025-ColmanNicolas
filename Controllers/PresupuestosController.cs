@@ -16,6 +16,12 @@ public class PresupuestosController : Controller
     }
 
     [HttpGet]
+    public IActionResult AccesoDenegado()
+    {
+        return View();
+    }
+    
+    [HttpGet]
     public IActionResult Index()
     {
         List<Presupuesto> presupuestos = presupuestosRepository.ListarPresupuestos();
@@ -42,7 +48,7 @@ public class PresupuestosController : Controller
 
         return View("AgregarProductoAPresupuesto", viewModel);
     }
-    
+
     [HttpPost]
     public IActionResult GuardarProducto(AgregarProductosViewModel viewModel)
     {

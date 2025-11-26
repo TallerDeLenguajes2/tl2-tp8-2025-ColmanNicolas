@@ -111,4 +111,10 @@ public class ProductosController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+
+    [HttpGet]
+    public IActionResult AccesoDenegado()
+    {
+        return View();
+    }
 }
